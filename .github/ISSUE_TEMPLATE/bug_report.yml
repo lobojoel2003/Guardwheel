@@ -1,0 +1,34 @@
+name: Bug report
+description: Something in Guardwheel does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Deck mode at 2:10 PM
+        2. Tap "Guard going home"
+        3. ...
+  - type: input
+    id: version
+    attributes:
+      label: Version and build
+      description: Shown at the bottom of the sidebar, e.g. v1.0.0 (build 42 · 1a2b3c4)
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPad Air, Safari 18
+  - type: markdown
+    attributes:
+      value: Please do not attach backups that contain real staff names or birth dates.

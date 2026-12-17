@@ -1,0 +1,96 @@
+# Publishes a GitHub release when a version tag (vMAJOR.MINOR.PATCH) is pushed.
+#
+#   npm version minor          # bumps package.json and creates the tag
+#   git push --follow-tags
+#
+# The tag must match package.json. The release carries the static PWA bundle
+# (serve it from any web root), a sample written plan PDF and SHA-256 checksums.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to (re)publish, e.g. v1.0.0
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  BUILD_NUMBER: ${{ github.run_number }}
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  release:
+    name: Build and publish ${{ github.event.inputs.tag || github.ref_name }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Check the tag matches package.json
+        run: |
+          VERSION=$(node -p 'require("./package.json").version')
+          if [ "v${VERSION}" != "${TAG}" ]; then
+            echo "::error::Tag ${TAG} does not match package.json version ${VERSION}"
+            exit 1
+          fi
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+
+      - name: Package release assets
+        run: |
+          mkdir -p release
+          NAME="guardwheel-v${VERSION}-build.${BUILD_NUMBER}"
+          (cd build && zip -qr "../release/${NAME}.zip" .)
+          node scripts/sample-pdf.mjs "release/guardwheel-v${VERSION}-sample-written-plan.pdf"
+          (cd release && sha256sum * > SHA256SUMS.txt)
+          ls -la release
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v v="${VERSION}" '
+            $0 ~ "^## \\[" v "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release/NOTES.md
+          {
+            echo ""
+            echo "---"
+            echo "**Build** ${BUILD_NUMBER} · commit \`${GITHUB_SHA::7}\` · [Live app](https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/)"
+            echo ""
+            echo "Self-host: unzip \`guardwheel-v${VERSION}-build.${BUILD_NUMBER}.zip\` into any web root and serve it over HTTPS so the deck tablet can install it and work offline."
+          } >> release/NOTES.md
+          cat release/NOTES.md
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FILES=$(ls release/* | grep -v NOTES.md)
+          if gh release view "${TAG}" > /dev/null 2>&1; then
+            gh release upload "${TAG}" ${FILES} --clobber
+            gh release edit "${TAG}" --notes-file release/NOTES.md
+          else
+            gh release create "${TAG}" ${FILES} \
+              --title "Guardwheel ${TAG}" \
+              --notes-file release/NOTES.md \
+              --verify-tag
+          fi
