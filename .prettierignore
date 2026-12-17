@@ -1,0 +1,10 @@
+package-lock.json
+build
+.svelte-kit
+coverage
+node_modules
+static
+docs/images
+test-results
+playwright-report
+LICENSE

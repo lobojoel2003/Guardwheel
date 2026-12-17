@@ -1,0 +1,74 @@
+{
+	"name": "guardwheel",
+	"version": "1.0.0",
+	"description": "Lifeguard rotations that rebuild when staffing changes. Offline-first PWA for the pool deck.",
+	"private": true,
+	"type": "module",
+	"license": "AGPL-3.0-only",
+	"author": "Joel Stain Lobo",
+	"homepage": "https://lobojoel2003.github.io/Guardwheel/",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/lobojoel2003/Guardwheel.git"
+	},
+	"bugs": {
+		"url": "https://github.com/lobojoel2003/Guardwheel/issues"
+	},
+	"keywords": [
+		"lifeguard",
+		"rotation",
+		"aquatics",
+		"scheduling",
+		"constraint-solver",
+		"pwa",
+		"sveltekit",
+		"mahc"
+	],
+	"engines": {
+		"node": ">=22.17"
+	},
+	"imports": {
+		"#lib": "./src/lib/index.ts",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+		"lint": "prettier --check . && eslint .",
+		"format": "prettier --write .",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"test:coverage": "vitest run --coverage",
+		"test:e2e": "playwright test",
+		"screenshots": "node scripts/screenshots.mjs",
+		"icons": "node scripts/icons.mjs",
+		"ci": "npm run lint && npm run check && npm run test:coverage && npm run build"
+	},
+	"dependencies": {
+		"pdf-lib": "^1.17.1"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"@playwright/test": "1.63.0",
+		"@sveltejs/adapter-static": "^4.0.1",
+		"@sveltejs/kit": "^3.5.3",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+		"@types/node": "^22.10.0",
+		"@vitest/coverage-v8": "^5.1.2",
+		"eslint": "^10.17.0",
+		"eslint-config-prettier": "^10.2.0",
+		"eslint-plugin-svelte": "^3.24.1",
+		"globals": "^17.15.0",
+		"prettier": "^3.10.3",
+		"prettier-plugin-svelte": "^4.2.0",
+		"svelte": "^5.61.1",
+		"svelte-check": "^4.8.1",
+		"typescript": "^6.0.0",
+		"typescript-eslint": "^8.76.0",
+		"vite": "^8.4.4",
+		"vitest": "^5.1.2"
+	}
+}
