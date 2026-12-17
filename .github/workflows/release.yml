@@ -87,7 +87,7 @@ jobs:
           FILES=$(ls release/* | grep -v NOTES.md)
           if gh release view "${TAG}" > /dev/null 2>&1; then
             gh release upload "${TAG}" ${FILES} --clobber
-            gh release edit "${TAG}" --notes-file release/NOTES.md
+            gh release edit "${TAG}" --title "Guardwheel ${TAG}" --notes-file release/NOTES.md
           else
             gh release create "${TAG}" ${FILES} \
               --title "Guardwheel ${TAG}" \
